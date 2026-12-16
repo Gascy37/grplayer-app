@@ -17,7 +17,7 @@
 ---
 
 > [!NOTE]
-> 说明：源代码和安装包在 releases，并不在仓库目录。
+> 说明：源代码和安装包在 [Releases](https://github.com/Gascy37/grplayer-app/releases)，并不在仓库目录。
 
 ---
 
