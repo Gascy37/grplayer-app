@@ -6,713 +6,785 @@
 <meta name="color-scheme" content="light dark">
 <title>GRPlayer</title>
 <style>
-  * { -webkit-tap-highlight-color: transparent; }
-  a, button, .btn, .nav-item, [tabindex] {
-    -webkit-tap-highlight-color: transparent;
-    outline: none;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  a:focus-visible,
-  button:focus-visible,
-  .btn:focus-visible,
-  .nav-item:focus-visible,
-  [tabindex]:focus-visible {
-    outline: 2px solid var(--md-primary);
-    outline-offset: 2px;
-  }
-  a:focus:not(:focus-visible),
-  button:focus:not(:focus-visible),
-  .btn:focus:not(:focus-visible),
-  .nav-item:focus:not(:focus-visible) {
-    outline: none;
-  }
-
-  :root {
-    --md-primary: #6750A4;
-    --md-on-primary: #FFFFFF;
-    --md-primary-container: #EADDFF;
-    --md-on-primary-container: #21005D;
-    --md-secondary-container: #E8DEF8;
-    --md-on-secondary-container: #1D192B;
-    --md-surface: #FEF7FF;
-    --md-surface-container-low: #F7F2FA;
-    --md-surface-container: #F3EDF7;
-    --md-surface-container-high: #ECE6F0;
-    --md-on-surface: #1D1B20;
-    --md-on-surface-variant: #49454F;
-    --md-outline: #79747E;
-    --md-outline-variant: #CAC4D0;
-    --md-scrim: rgba(0, 0, 0, 0.32);
-    --md-hover: rgba(103, 80, 164, 0.08);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --md-primary: #D0BCFF;
-      --md-on-primary: #381E72;
-      --md-primary-container: #4F378B;
-      --md-on-primary-container: #EADDFF;
-      --md-secondary-container: #4A4458;
-      --md-on-secondary-container: #E8DEF8;
-      --md-surface: #141218;
-      --md-surface-container-low: #1D1B20;
-      --md-surface-container: #211F26;
-      --md-surface-container-high: #2B2930;
-      --md-on-surface: #E6E0E9;
-      --md-on-surface-variant: #CAC4D0;
-      --md-outline: #938F99;
-      --md-outline-variant: #49454F;
-      --md-scrim: rgba(0, 0, 0, 0.5);
-      --md-hover: rgba(208, 188, 255, 0.08);
-    }
-  }
-
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-
-  body {
-    background: var(--md-surface);
-    color: var(--md-on-surface);
-    font-family: sans-serif;
-    font-size: 16px;
-    line-height: 1.78;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    overflow: hidden;
-  }
-
-  a { color: inherit; }
-
-  .app {
-    position: relative;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 100;
-    width: 132px;
-    overflow-y: auto;
-    padding: 16px 10px;
-    background: var(--md-surface-container-low);
-    border-radius: 0 22px 22px 0;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    transform: translateX(-100%);
-    transition: transform 0.32s cubic-bezier(0.2, 0, 0, 1);
-  }
-  .sidebar::-webkit-scrollbar { display: none; }
-
-  .sidebar-brand {
-    display: block;
-    padding: 2px 10px 12px;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    color: var(--md-on-surface);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .sidebar a.nav-item {
-    display: flex;
-    align-items: center;
-    height: 34px;
-    padding: 0 10px;
-    border-radius: 17px;
-    color: var(--md-on-surface-variant);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.02px;
-    white-space: nowrap;
-    transition: background 0.12s, color 0.12s;
-  }
-  .sidebar a.nav-item:hover {
-    background: var(--md-hover);
-    color: var(--md-on-surface);
-  }
-  .sidebar a.nav-item.active {
-    background: var(--md-secondary-container);
-    color: var(--md-on-secondary-container);
-    font-weight: 600;
-  }
-
-  .main {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: var(--md-surface);
-  }
-
-  .topbar {
-    flex: 0 0 60px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 10px;
-    background: var(--md-surface);
-  }
-  .menu-btn {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    background: transparent;
-    color: var(--md-on-surface);
-    border-radius: 24px;
-    cursor: pointer;
-    transition: background 0.12s;
-    flex: 0 0 auto;
-  }
-  .menu-btn:hover { background: var(--md-hover); }
-  .menu-btn svg { width: 24px; height: 24px; }
-  .page-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--md-on-surface);
-    margin-left: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .content {
-    flex: 1;
-    overflow-y: auto;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .content::-webkit-scrollbar { display: none; }
-
-  .page-wrap {
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 52px 56px 96px;
-  }
-
-  .page { display: none; }
-  .page.active { display: block; }
-
-  @media (min-width: 821px) {
-    .main {
-      margin-left: 0;
-      transition: margin-left 0.32s cubic-bezier(0.2, 0, 0, 1);
-    }
-    .app.sidebar-open .main { margin-left: 132px; }
-    .app.sidebar-open .sidebar { transform: translateX(0); }
-  }
-
-  .scrim { display: none; }
-
-  @media (max-width: 820px) {
-    .sidebar {
-      width: 220px;
-      padding: 16px 10px;
-      border-radius: 0 22px 22px 0;
-      padding-top: max(16px, env(safe-area-inset-top));
-    }
-    .sidebar-brand {
-      font-size: 16px;
-      padding: 2px 14px 14px;
-    }
-    .sidebar a.nav-item {
-      height: 42px;
-      border-radius: 21px;
-      font-size: 14.5px;
-      padding: 0 14px;
-    }
-    .app.sidebar-open .sidebar { transform: translateX(0); }
-    .main {
-      transform: translateX(0);
-      transition: transform 0.32s cubic-bezier(0.2, 0, 0, 1);
-    }
-    .app.sidebar-open .main { transform: translateX(52px); }
-
-    .scrim {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: var(--md-scrim);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s;
-    }
-    .app.sidebar-open .scrim { opacity: 1; pointer-events: auto; }
-
-    .page-wrap { padding: 30px 20px 72px; }
-  }
-
-  .page#page-home.active {
-    display: block;
-    padding-top: 13vh;
-  }
-  .hero-icon {
-    display: block;
-    width: 120px;
-    height: 120px;
-    border-radius: 26px;
-    object-fit: cover;
-    margin: 0 0 32px;
-    background: transparent;
-  }
-  .hero-title {
-    font-size: 56px;
-    font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    margin: 0 0 18px;
-    color: var(--md-on-surface);
-  }
-  .hero-tagline {
-    font-size: 19px;
-    line-height: 1.6;
-    color: var(--md-on-surface-variant);
-    margin: 0 0 40px;
-    max-width: 540px;
-  }
-  .hero-actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 0;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 26px;
-    border-radius: 22px;
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: 0.1px;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    transition: background 0.12s, box-shadow 0.12s;
-    font-family: inherit;
-  }
-  .btn-filled {
-    background: var(--md-primary);
-    color: var(--md-on-primary);
-  }
-  .btn-filled:hover {
-    box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12);
-  }
-  .btn-outlined {
-    background: transparent;
-    color: var(--md-primary);
-    border: 1px solid var(--md-outline);
-  }
-  .btn-outlined:hover { background: var(--md-hover); }
-  .btn svg { display: block; flex: 0 0 auto; }
-
-  .md-content .lead {
-    color: var(--md-on-surface-variant);
-    font-size: 18px;
-    line-height: 1.7;
-    margin: 0 0 18px;
-  }
-
-  .md-content hr {
-    border: none;
-    border-top: 1px solid var(--md-outline-variant);
-    margin: 20px 0 26px;
-  }
-
-  .md-content h2 {
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    margin: 40px 0 14px;
-    color: var(--md-on-surface);
-  }
-  .md-content h2:first-child { margin-top: 0; }
-
-  .md-content h3 {
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    margin: 40px 0 12px;
-    color: var(--md-on-surface);
-  }
-  .md-content h3:first-child { margin-top: 0; }
-  .md-content hr + h3 { margin-top: 0; }
-
-  .md-content h4 {
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.4;
-    margin: 28px 0 8px;
-    color: var(--md-on-surface);
-  }
-
-  .md-content p { margin: 0 0 15px; }
-  .md-content p:last-child { margin-bottom: 0; }
-
-  .md-content ul { margin: 0 0 15px; padding-left: 26px; }
-  .md-content ul:last-child { margin-bottom: 0; }
-  .md-content li { margin: 6px 0; }
-  .md-content li::marker { color: var(--md-on-surface-variant); }
-
-  .md-content strong { font-weight: 600; }
-
-  .md-content a {
-    color: var(--md-primary);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .md-content a:hover {
-    text-decoration-thickness: 2px;
-  }
-  .md-content a.btn {
-    text-decoration: none;
-  }
-  .md-content a.btn-filled { color: var(--md-on-primary); }
-  .md-content a.btn-outlined { color: var(--md-primary); }
-
-  .md-content code {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 0.88em;
-    background: var(--md-surface-container);
-    color: var(--md-on-surface);
-    padding: 2px 6px;
-    border-radius: 4px;
-  }
-
-  .md-content table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 0 0 22px;
-    font-size: 14.5px;
-    line-height: 1.65;
-  }
-  .md-content table:last-child { margin-bottom: 0; }
-
-  .md-content table th {
-    text-align: left;
-    font-weight: 600;
-    padding: 12px 16px;
-    background: var(--md-surface-container);
-    color: var(--md-on-surface);
-    border-bottom: 1px solid var(--md-outline-variant);
-  }
-  .md-content table th:first-child {
-    border-top-left-radius: 8px;
-  }
-  .md-content table th:last-child {
-    border-top-right-radius: 8px;
-  }
-
-  .md-content table td {
-    padding: 12px 16px;
-    color: var(--md-on-surface);
-    border-bottom: 1px solid var(--md-outline-variant);
-    vertical-align: top;
-  }
-  .md-content table tr:last-child td {
-    border-bottom: none;
-  }
-
-  @media (max-width: 820px) {
-    .md-content table {
-      font-size: 13.5px;
-    }
-    .md-content table th,
-    .md-content table td {
-      padding: 10px 12px;
-    }
-  }
-
-  @media (max-width: 820px) {
-    .hero-icon {
-      width: 104px;
-      height: 104px;
-      border-radius: 22px;
-      margin-bottom: 28px;
-    }
-    .hero-title { font-size: 42px; }
-    .hero-tagline { font-size: 17px; }
-    .md-content h2 { font-size: 22px; }
-    .md-content h3 { font-size: 19px; margin-top: 34px; }
-    .md-content h4 { font-size: 16px; }
-    .md-content .lead { font-size: 16px; }
-  }
+* {
+-webkit-tap-highlight-color: transparent;
+}
+a, button, .btn, .nav-item, [tabindex] {
+-webkit-tap-highlight-color: transparent;
+outline: none;
+-webkit-user-select: none;
+user-select: none;
+}
+a:focus-visible, button:focus-visible, .btn:focus-visible, .nav-item:focus-visible, [tabindex]:focus-visible {
+outline: 2px solid var(--md-primary);
+outline-offset: 2px;
+}
+a:focus:not(:focus-visible), button:focus:not(:focus-visible), .btn:focus:not(:focus-visible), .nav-item:focus:not(:focus-visible) {
+outline: none;
+}
+:root {
+--md-primary: #6750A4;
+--md-on-primary: #FFFFFF;
+--md-primary-container: #EADDFF;
+--md-on-primary-container: #21005D;
+--md-secondary-container: #E8DEF8;
+--md-on-secondary-container: #1D192B;
+--md-surface: #FEF7FF;
+--md-surface-container-low: #F7F2FA;
+--md-surface-container: #F3EDF7;
+--md-surface-container-high: #ECE6F0;
+--md-on-surface: #1D1B20;
+--md-on-surface-variant: #49454F;
+--md-outline: #79747E;
+--md-outline-variant: #CAC4D0;
+--md-scrim: rgba(0, 0, 0, 0.32);
+--md-hover: rgba(103, 80, 164, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--md-primary: #D0BCFF;
+--md-on-primary: #381E72;
+--md-primary-container: #4F378B;
+--md-on-primary-container: #EADDFF;
+--md-secondary-container: #4A4458;
+--md-on-secondary-container: #E8DEF8;
+--md-surface: #141218;
+--md-surface-container-low: #1D1B20;
+--md-surface-container: #211F26;
+--md-surface-container-high: #2B2930;
+--md-on-surface: #E6E0E9;
+--md-on-surface-variant: #CAC4D0;
+--md-outline: #938F99;
+--md-outline-variant: #49454F;
+--md-scrim: rgba(0, 0, 0, 0.5);
+--md-hover: rgba(208, 188, 255, 0.08);
+}
+}
+* {
+box-sizing: border-box;
+}
+html, body {
+margin: 0;
+height: 100%;
+}
+body {
+background: var(--md-surface);
+color: var(--md-on-surface);
+font-family: sans-serif;
+font-size: 16px;
+line-height: 1.78;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+text-rendering: optimizeLegibility;
+overflow: hidden;
+}
+a {
+color: inherit;
+}
+.app {
+position: relative;
+height: 100vh;
+height: 100dvh;
+overflow: hidden;
+}
+.sidebar {
+position: fixed;
+top: 0;
+left: 0;
+bottom: 0;
+z-index: 100;
+width: 132px;
+overflow-y: auto;
+padding: 16px 10px;
+background: var(--md-surface-container-low);
+border-radius: 0 22px 22px 0;
+scrollbar-width: none;
+-ms-overflow-style: none;
+transform: translateX(-100%);
+transition: transform 0.32s cubic-bezier(0.2, 0, 0, 1);
+}
+.sidebar::-webkit-scrollbar {
+display: none;
+}
+.sidebar-brand {
+display: block;
+padding: 2px 10px 12px;
+font-size: 14px;
+font-weight: 600;
+letter-spacing: -0.01em;
+line-height: 1.3;
+color: var(--md-on-surface);
+text-decoration: none;
+white-space: nowrap;
+}
+.sidebar nav {
+display: flex;
+flex-direction: column;
+gap: 1px;
+}
+.sidebar a.nav-item {
+display: flex;
+align-items: center;
+height: 34px;
+padding: 0 10px;
+border-radius: 17px;
+color: var(--md-on-surface-variant);
+text-decoration: none;
+font-size: 13px;
+font-weight: 500;
+letter-spacing: 0.02px;
+white-space: nowrap;
+transition: background 0.12s, color 0.12s;
+}
+.sidebar a.nav-item:hover {
+background: var(--md-hover);
+color: var(--md-on-surface);
+}
+.sidebar a.nav-item.active {
+background: var(--md-secondary-container);
+color: var(--md-on-secondary-container);
+font-weight: 600;
+}
+.main {
+height: 100%;
+display: flex;
+flex-direction: column;
+background: var(--md-surface);
+}
+.topbar {
+flex: 0 0 60px;
+display: flex;
+align-items: center;
+gap: 4px;
+padding: 0 10px;
+background: var(--md-surface);
+}
+.menu-btn {
+width: 48px;
+height: 48px;
+display: flex;
+align-items: center;
+justify-content: center;
+border: none;
+background: transparent;
+color: var(--md-on-surface);
+border-radius: 24px;
+cursor: pointer;
+transition: background 0.12s;
+flex: 0 0 auto;
+}
+.menu-btn:hover {
+background: var(--md-hover);
+}
+.menu-btn svg {
+width: 24px;
+height: 24px;
+}
+.page-title {
+font-size: 16px;
+font-weight: 600;
+color: var(--md-on-surface);
+margin-left: 4px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.content {
+flex: 1;
+overflow-y: auto;
+scroll-behavior: smooth;
+scrollbar-width: none;
+-ms-overflow-style: none;
+}
+.content::-webkit-scrollbar {
+display: none;
+}
+.page-wrap {
+max-width: 820px;
+margin: 0 auto;
+padding: 52px 56px 96px;
+}
+.page {
+display: none;
+}
+.page.active {
+display: block;
+}
+@media (min-width: 821px) {
+.main {
+margin-left: 0;
+transition: margin-left 0.32s cubic-bezier(0.2, 0, 0, 1);
+}
+.app.sidebar-open .main {
+margin-left: 132px;
+}
+.app.sidebar-open .sidebar {
+transform: translateX(0);
+}
+}
+.scrim {
+display: none;
+}
+@media (max-width: 820px) {
+.sidebar {
+width: 220px;
+padding: 16px 10px;
+border-radius: 0 22px 22px 0;
+padding-top: max(16px, env(safe-area-inset-top));
+}
+.sidebar-brand {
+font-size: 16px;
+padding: 2px 14px 14px;
+}
+.sidebar a.nav-item {
+height: 42px;
+border-radius: 21px;
+font-size: 14.5px;
+padding: 0 14px;
+}
+.app.sidebar-open .sidebar {
+transform: translateX(0);
+}
+.main {
+transform: translateX(0);
+transition: transform 0.32s cubic-bezier(0.2, 0, 0, 1);
+}
+.app.sidebar-open .main {
+transform: translateX(52px);
+}
+.scrim {
+display: block;
+position: fixed;
+top: 0;
+right: 0;
+bottom: 0;
+left: 0;
+z-index: 90;
+background: var(--md-scrim);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.24s;
+}
+.app.sidebar-open .scrim {
+opacity: 1;
+pointer-events: auto;
+}
+.page-wrap {
+padding: 30px 20px 72px;
+}
+}
+.page#page-home.active {
+display: block;
+padding-top: 13vh;
+}
+.hero-icon {
+display: block;
+width: 120px;
+height: 120px;
+border-radius: 26px;
+object-fit: cover;
+margin: 0 0 32px;
+background: transparent;
+}
+.hero-title {
+font-size: 56px;
+font-weight: 600;
+line-height: 1.08;
+letter-spacing: -0.025em;
+margin: 0 0 18px;
+color: var(--md-on-surface);
+}
+.hero-tagline {
+font-size: 19px;
+line-height: 1.6;
+color: var(--md-on-surface-variant);
+margin: 0 0 40px;
+max-width: 540px;
+}
+.hero-actions {
+display: flex;
+gap: 12px;
+flex-wrap: wrap;
+margin: 0;
+}
+.btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+height: 44px;
+padding: 0 26px;
+border-radius: 22px;
+font-size: 15px;
+font-weight: 500;
+letter-spacing: 0.1px;
+text-decoration: none;
+border: none;
+cursor: pointer;
+transition: background 0.12s, box-shadow 0.12s;
+font-family: inherit;
+}
+.btn-filled {
+background: var(--md-primary);
+color: var(--md-on-primary);
+}
+.btn-filled:hover {
+box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.12);
+}
+.btn-outlined {
+background: transparent;
+color: var(--md-primary);
+border: 1px solid var(--md-outline);
+}
+.btn-outlined:hover {
+background: var(--md-hover);
+}
+.btn svg {
+display: block;
+flex: 0 0 auto;
+}
+.md-content .lead {
+color: var(--md-on-surface-variant);
+font-size: 18px;
+line-height: 1.7;
+margin: 0 0 18px;
+}
+.md-content {
+overflow-wrap: break-word;
+overflow-wrap: anywhere;
+}
+.md-content hr {
+border: none;
+border-top: 1px solid var(--md-outline-variant);
+margin: 20px 0 26px;
+}
+.md-content h2 {
+font-size: 26px;
+font-weight: 600;
+line-height: 1.3;
+letter-spacing: -0.01em;
+margin: 40px 0 14px;
+color: var(--md-on-surface);
+}
+.md-content h2:first-child {
+margin-top: 0;
+}
+.md-content h3 {
+font-size: 22px;
+font-weight: 600;
+line-height: 1.35;
+letter-spacing: -0.01em;
+margin: 40px 0 12px;
+color: var(--md-on-surface);
+}
+.md-content h3:first-child {
+margin-top: 0;
+}
+.md-content hr + h3 {
+margin-top: 0;
+}
+.md-content h4 {
+font-size: 18px;
+font-weight: 600;
+line-height: 1.4;
+margin: 28px 0 8px;
+color: var(--md-on-surface);
+}
+.md-content p {
+margin: 0 0 15px;
+}
+.md-content p:last-child {
+margin-bottom: 0;
+}
+.md-content ul {
+margin: 0 0 15px;
+padding-left: 26px;
+}
+.md-content ul:last-child {
+margin-bottom: 0;
+}
+.md-content li {
+margin: 6px 0;
+}
+.md-content li::marker {
+color: var(--md-on-surface-variant);
+}
+.md-content strong {
+font-weight: 600;
+}
+.md-content a {
+color: var(--md-primary);
+text-decoration: underline;
+text-underline-offset: 2px;
+}
+.md-content a:hover {
+text-decoration-thickness: 2px;
+}
+.md-content a.btn {
+text-decoration: none;
+}
+.md-content a.btn-filled {
+color: var(--md-on-primary);
+}
+.md-content a.btn-outlined {
+color: var(--md-primary);
+}
+.md-content code {
+font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+font-size: 0.88em;
+background: var(--md-surface-container);
+color: var(--md-on-surface);
+padding: 2px 6px;
+border-radius: 4px;
+}
+.md-content table {
+width: 100%;
+border-collapse: collapse;
+margin: 0 0 22px;
+font-size: 14.5px;
+line-height: 1.65;
+}
+.md-content table:last-child {
+margin-bottom: 0;
+}
+.md-content table th {
+text-align: left;
+font-weight: 600;
+padding: 12px 16px;
+background: var(--md-surface-container);
+color: var(--md-on-surface);
+border-bottom: 1px solid var(--md-outline-variant);
+}
+.md-content table th:first-child {
+border-top-left-radius: 8px;
+}
+.md-content table th:last-child {
+border-top-right-radius: 8px;
+}
+.md-content table td {
+padding: 12px 16px;
+color: var(--md-on-surface);
+border-bottom: 1px solid var(--md-outline-variant);
+vertical-align: top;
+}
+.md-content table tr:last-child td {
+border-bottom: none;
+}
+.md-content .table-wrap {
+max-width: 100%;
+margin: 0 0 22px;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+}
+.md-content .table-wrap:last-child {
+margin-bottom: 0;
+}
+.md-content .table-wrap table {
+margin-bottom: 0;
+}
+.star-chart {
+display: block;
+width: 100%;
+height: auto;
+border-radius: 12px;
+}
+.donation-img {
+display: block;
+width: 240px;
+height: 240px;
+object-fit: contain;
+margin: 20px auto 20px;
+border-radius: 16px;
+background: var(--md-surface-container);
+}
+@media (max-width: 820px) {
+.md-content table {
+font-size: 13.5px;
+}
+.md-content table th, .md-content table td {
+padding: 10px 12px;
+}
+}
+@media (max-width: 820px) {
+.hero-icon {
+width: 104px;
+height: 104px;
+border-radius: 22px;
+margin-bottom: 28px;
+}
+.hero-title {
+font-size: 42px;
+}
+.hero-tagline {
+font-size: 17px;
+}
+.md-content h2 {
+font-size: 22px;
+}
+.md-content h3 {
+font-size: 19px;
+margin-top: 34px;
+}
+.md-content h4 {
+font-size: 16px;
+}
+.md-content .lead {
+font-size: 16px;
+}
+}
 </style>
 </head>
 <body>
-
 <div class="app" id="app">
-
-  <aside class="sidebar" id="sidebar">
-    <a href="#home" class="sidebar-brand" data-page="home">GRPlayer</a>
-    <nav>
-      <a class="nav-item" href="#home"         data-page="home">主页</a>
-      <a class="nav-item" href="#about"        data-page="about">近期调整计划</a>
-      <a class="nav-item" href="#sources"      data-page="sources">音源与搜索</a>
-      <a class="nav-item" href="#season"       data-page="season">视频合集</a>
-      <a class="nav-item" href="#player"       data-page="player">播放内核</a>
-      <a class="nav-item" href="#equalizer"    data-page="equalizer">均衡器</a>
-      <a class="nav-item" href="#spectrum"     data-page="spectrum">频谱</a>
-      <a class="nav-item" href="#visual"       data-page="visual">背景与封面</a>
-      <a class="nav-item" href="#lyrics"       data-page="lyrics">歌词</a>
-      <a class="nav-item" href="#library"      data-page="library">收藏夹</a>
-      <a class="nav-item" href="#cache-export" data-page="cache-export">缓存与导出</a>
-      <a class="nav-item" href="#floating"     data-page="floating">悬浮窗</a>
-      <a class="nav-item" href="#ui"           data-page="ui">界面</a>
-      <a class="nav-item" href="#background"   data-page="background">省电与后台</a>
-      <a class="nav-item" href="#update"       data-page="update">检查更新</a>
-      <a class="nav-item" href="#requirements" data-page="requirements">系统要求</a>
-      <a class="nav-item" href="#tech"         data-page="tech">技术栈</a>
-      <a class="nav-item" href="#build"        data-page="build">构建与运行</a>
-      <a class="nav-item" href="#privacy"      data-page="privacy">隐私</a>
-      <a class="nav-item" href="#credits"      data-page="credits">致谢</a>
-      <a class="nav-item" href="#license"      data-page="license">许可</a>
-    </nav>
-  </aside>
-
-  <div class="scrim" id="scrim"></div>
-
-  <div class="main">
-    <header class="topbar">
-      <button class="menu-btn" id="menuBtn" aria-label="切换导航">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-      <span class="page-title" id="pageTitle">GRPlayer</span>
-    </header>
-
-    <div class="content" id="content">
-      <div class="page-wrap">
-
-        <section class="page active" id="page-home" data-title="GRPlayer">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-about" data-title="近期调整计划">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-sources" data-title="音源与搜索">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-season" data-title="视频合集">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-player" data-title="播放内核">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-equalizer" data-title="均衡器">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-spectrum" data-title="频谱">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-visual" data-title="背景与封面">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-lyrics" data-title="歌词">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-library" data-title="收藏夹">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-cache-export" data-title="缓存与导出">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-floating" data-title="悬浮窗">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-ui" data-title="界面">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-background" data-title="省电与后台">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-update" data-title="检查更新">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-requirements" data-title="系统要求">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-tech" data-title="技术栈">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-build" data-title="构建与运行">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-privacy" data-title="隐私">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-credits" data-title="致谢">
-          <div class="md-content"></div>
-        </section>
-
-        <section class="page" id="page-license" data-title="许可">
-          <div class="md-content"></div>
-        </section>
-
-      </div>
-    </div>
-  </div>
+<aside class="sidebar" id="sidebar">
+<a href="#home" class="sidebar-brand" data-page="home">GRPlayer</a>
+<nav>
+<a class="nav-item" href="#home" data-page="home">主页</a>
+<a class="nav-item" href="#about" data-page="about">近期调整计划</a>
+<a class="nav-item" href="#sources" data-page="sources">音源与搜索</a>
+<a class="nav-item" href="#season" data-page="season">视频合集</a>
+<a class="nav-item" href="#player" data-page="player">播放内核</a>
+<a class="nav-item" href="#equalizer" data-page="equalizer">均衡器</a>
+<a class="nav-item" href="#spectrum" data-page="spectrum">频谱</a>
+<a class="nav-item" href="#visual" data-page="visual">背景与封面</a>
+<a class="nav-item" href="#lyrics" data-page="lyrics">歌词</a>
+<a class="nav-item" href="#library" data-page="library">收藏夹</a>
+<a class="nav-item" href="#cache-export" data-page="cache-export">缓存与导出</a>
+<a class="nav-item" href="#floating" data-page="floating">悬浮窗</a>
+<a class="nav-item" href="#ui" data-page="ui">界面</a>
+<a class="nav-item" href="#background" data-page="background">省电与后台</a>
+<a class="nav-item" href="#update" data-page="update">检查更新</a>
+<a class="nav-item" href="#requirements" data-page="requirements">系统要求</a>
+<a class="nav-item" href="#tech" data-page="tech">技术栈</a>
+<a class="nav-item" href="#build" data-page="build">构建与运行</a>
+<a class="nav-item" href="#privacy" data-page="privacy">隐私</a>
+<a class="nav-item" href="#credits" data-page="credits">致谢</a>
+<a class="nav-item" href="#star" data-page="star">Star History</a>
+<a class="nav-item" href="#donation" data-page="donation">捐赠</a>
+<a class="nav-item" href="#license" data-page="license">许可</a>
+</nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
+<header class="topbar">
+<button class="menu-btn" id="menuBtn" aria-label="切换导航">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<path d="M4 6h16M4 12h16M4 18h16"/>
+</svg>
+</button>
+<span class="page-title" id="pageTitle">GRPlayer</span>
+</header>
+<div class="content" id="content">
+<div class="page-wrap">
+<section class="page active" id="page-home" data-title="GRPlayer">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-about" data-title="近期调整计划">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-sources" data-title="音源与搜索">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-season" data-title="视频合集">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-player" data-title="播放内核">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-equalizer" data-title="均衡器">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-spectrum" data-title="频谱">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-visual" data-title="背景与封面">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-lyrics" data-title="歌词">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-library" data-title="收藏夹">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-cache-export" data-title="缓存与导出">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-floating" data-title="悬浮窗">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-ui" data-title="界面">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-background" data-title="省电与后台">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-update" data-title="检查更新">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-requirements" data-title="系统要求">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-tech" data-title="技术栈">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-build" data-title="构建与运行">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-privacy" data-title="隐私">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-credits" data-title="致谢">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-star" data-title="Star History">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-donation" data-title="捐赠">
+<div class="md-content"></div>
+</section>
+<section class="page" id="page-license" data-title="许可">
+<div class="md-content"></div>
+</section>
 </div>
-
+</div>
+</div>
+</div>
 <script>
 (function () {
-  'use strict';
+'use strict';
 
-  var MARKED_URL = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
-  var MARKED_CACHE_KEY = 'grplayer_marked_cache_v12_0_2';
+var MARKED_URL = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
+var MARKED_FALLBACK_URL = 'https://unpkg.com/marked@12.0.2/marked.min.js';
+var MARKED_CACHE_KEY = 'grplayer_marked_cache_v12_0_2';
+var RAW_BASE_URL = 'https://raw.githubusercontent.com/Gascy37/grplayer-app/main/images/';
+var PAGES_BASE_URL = 'https://gascy37.github.io/grplayer-app/images/';
+var APP_ICON_URL = PAGES_BASE_URL + 'icon.png';
+var APP_ICON_FALLBACK_URL = RAW_BASE_URL + 'icon.png';
+var APP_ICON_CACHE_KEY = 'grplayer_icon_cache_v1';
+var DONATION_IMG_URL = PAGES_BASE_URL + 'donation.png';
+var DONATION_IMG_FALLBACK_URL = RAW_BASE_URL + 'donation.png';
+var DONATION_IMG_CACHE_KEY = 'grplayer_donation_cache_v1';
 
-  var APP_ICON_URL =
-    'https://raw.githubusercontent.com/Gascy37/grplayer-app/main/images/icon.png';
-  var APP_ICON_CACHE_KEY = 'grplayer_icon_cache_v1';
+var DOWNLOAD_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+'<path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>' +
+'</svg>';
+var GITHUB_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+'<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.94 10.94 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>' +
+'</svg>';
 
-  var DOWNLOAD_SVG =
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-    '<path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>' +
-    '</svg>';
+function injectScript(code) {
+var s = document.createElement('script');
+s.textContent = code;
+document.head.appendChild(s);
+}
 
-  var GITHUB_SVG =
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-    '<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.94 10.94 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>' +
-    '</svg>';
+function loadMarked(done) {
+if (typeof marked !== 'undefined' && typeof marked.parse === 'function') { done(); return; }
+var cached = null;
+try { cached = localStorage.getItem(MARKED_CACHE_KEY); } catch (e) {}
+if (cached && cached.length > 100) {
+try {
+injectScript(cached);
+if (typeof marked !== 'undefined' && typeof marked.parse === 'function') { done(); return; }
+} catch (e) {
+try { localStorage.removeItem(MARKED_CACHE_KEY); } catch (e2) {}
+}
+}
+fetch(MARKED_URL, { mode: 'cors', credentials: 'omit' })
+.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+.then(function (code) {
+if (!code || code.length < 100) throw new Error('内容异常');
+try { localStorage.setItem(MARKED_CACHE_KEY, code); } catch (e) {}
+injectScript(code);
+if (typeof marked === 'undefined' || typeof marked.parse !== 'function') throw new Error('执行失败');
+done();
+})
+.catch(function () {
+var s = document.createElement('script');
+s.src = MARKED_URL;
+s.onload = function () { done(); };
+s.onerror = function () {
+var s2 = document.createElement('script');
+s2.src = MARKED_FALLBACK_URL;
+s2.onload = function () { done(); };
+s2.onerror = function () { console.error('marked.js 加载失败'); done(); };
+document.head.appendChild(s2);
+};
+document.head.appendChild(s);
+});
+}
 
-  function injectScript(code) {
-    var s = document.createElement('script');
-    s.textContent = code;
-    document.head.appendChild(s);
-  }
+function fetchImageBlob(url) {
+return fetch(url, { mode: 'cors', credentials: 'omit' })
+.then(function (r) {
+if (!r.ok) throw new Error('HTTP ' + r.status);
+return r.blob();
+});
+}
 
-  function loadMarked(done) {
-    if (typeof marked !== 'undefined') { done(); return; }
+function cacheImageBlob(blob, cacheKey) {
+if (!blob || !blob.type || blob.type.indexOf('image/') !== 0) return;
+var reader = new FileReader();
+reader.onload = function () {
+try { localStorage.setItem(cacheKey, reader.result); } catch (e) {}
+};
+reader.readAsDataURL(blob);
+}
 
-    var cached = null;
-    try { cached = localStorage.getItem(MARKED_CACHE_KEY); } catch (e) {}
+function applyCachedImage(img, url, cacheKey, fallbackUrl) {
+var cached = null;
+try { cached = localStorage.getItem(cacheKey); } catch (e) {}
+if (cached) { img.src = cached; return; }
 
-    if (cached && cached.length > 100) {
-      try {
-        injectScript(cached);
-        if (typeof marked !== 'undefined') { done(); return; }
-      } catch (e) {
-        try { localStorage.removeItem(MARKED_CACHE_KEY); } catch (e2) {}
-      }
-    }
+var fallbackTimer = null;
 
-    fetch(MARKED_URL, { mode: 'cors', credentials: 'omit' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.text();
-      })
-      .then(function (code) {
-        if (!code || code.length < 100) throw new Error('内容异常');
-        try { localStorage.setItem(MARKED_CACHE_KEY, code); } catch (e) {}
-        injectScript(code);
-        if (typeof marked === 'undefined') throw new Error('执行失败');
-        done();
-      })
-      .catch(function () {
-        var s = document.createElement('script');
-        s.src = MARKED_URL;
-        s.onload = function () { done(); };
-        s.onerror = function () {
-          console.error('marked.js 加载失败');
-          done();
-        };
-        document.head.appendChild(s);
-      });
-  }
+function useFallback() {
+if (!fallbackUrl) return;
+if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+img.src = fallbackUrl;
+}
 
-  function loadHeroIcon(beforeNode) {
-    var icon = document.createElement('img');
-    icon.className = 'hero-icon';
-    icon.alt = 'GRPlayer 图标';
-    icon.decoding = 'async';
+if (fallbackUrl) {
+img.addEventListener('error', function onError() {
+img.removeEventListener('error', onError);
+useFallback();
+});
+fallbackTimer = setTimeout(function () {
+if (!img.complete || img.naturalWidth === 0) useFallback();
+}, 5000);
+}
 
-    beforeNode.parentNode.insertBefore(icon, beforeNode);
+img.loading = 'eager';
+img.src = url;
 
-    var cached = null;
-    try { cached = localStorage.getItem(APP_ICON_CACHE_KEY); } catch (e) {}
+try {
+fetchImageBlob(url)
+.catch(function () {
+if (!fallbackUrl) throw new Error('无备用地址');
+return fetchImageBlob(fallbackUrl);
+})
+.then(function (blob) { cacheImageBlob(blob, cacheKey); })
+.catch(function () {});
+} catch (e) {}
+}
 
-    if (cached) {
-      icon.src = cached;
-      return;
-    }
+function loadHeroIcon(beforeNode) {
+var icon = document.createElement('img');
+icon.className = 'hero-icon';
+icon.alt = 'GRPlayer 图标';
+icon.decoding = 'async';
+beforeNode.parentNode.insertBefore(icon, beforeNode);
+applyCachedImage(icon, APP_ICON_URL, APP_ICON_CACHE_KEY, APP_ICON_FALLBACK_URL);
+}
 
-    icon.loading = 'eager';
-    icon.src = APP_ICON_URL;
-
-    try {
-      fetch(APP_ICON_URL, { mode: 'cors', credentials: 'omit' })
-        .then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.blob();
-        })
-        .then(function (blob) {
-          if (!blob || !blob.type || blob.type.indexOf('image/') !== 0) return;
-          var reader = new FileReader();
-          reader.onload = function () {
-            try {
-              localStorage.setItem(APP_ICON_CACHE_KEY, reader.result);
-            } catch (e) {}
-          };
-          reader.readAsDataURL(blob);
-        })
-        .catch(function () {});
-    } catch (e) {}
-  }
-
-  var pageContent = {
-
-    home: `# GRPlayer
+var pageContent = {
+home: `# GRPlayer
 
 一款使用 Java 构建的 Android 原生 B 站音频播放器，专注于 B 站音乐区视频。
 
 [下载 APK](https://github.com/Gascy37/grplayer-app/releases)
 [查看代码](https://github.com/Gascy37/grplayer-app)`,
-
-    about: `## 近期调整计划
+about: `## 近期调整计划
 
 GRPlayer V3.4.0 以及之前的版本中，网易云音乐功能一直与 Suxiaoqinx/Netease_url 深度绑定。但该在线解析站因故停止服务，而我总不能因此停止开发——我在这个音乐播放器项目上倾注了大量心血，其中的封面渐变、流光、均衡器、桌面歌词等功能都让我十分满意，也令我引以为傲。
 
@@ -723,8 +795,7 @@ GRPlayer V3.4.0 以及之前的版本中，网易云音乐功能一直与 Suxiao
 从 V4.0.0 开始，它将正式成为纯粹的 B 站播放器；为保证纯净性与稳定性，后续将一直保持这一方向。
 
 唉呀……上游的在线解析站挂了，还是挺遗憾的。`,
-
-    sources: `## 音源与搜索
+sources: `## 音源与搜索
 
 从 V4.0.0 起，GRPlayer 只使用 B 站作为音源。搜索、播放、歌词、缓存、导出全部围绕 B 站视频构建。
 
@@ -763,11 +834,8 @@ GRPlayer V3.4.0 以及之前的版本中，网易云音乐功能一直与 Suxiao
 
 ### 分区限制
 
-默认只保留 B 站音乐区（TID 3 / 28 / 29 / 30 / 31 / 59 / 130 / 193 / 194）的视频。可在「设置 → 平台管理 → B站分区限制」中切换为「不限制」。
-
-Omni 识别（主动粘贴 BV 号 / 视频链接）不受此设置影响。`,
-
-    season: `## 视频合集与系列
+默认只保留 B 站音乐区（TID 3 / 28 / 29 / 30 / 31 / 59 / 130 / 193 / 194）的视频。可在「设置 → 平台管理 → B站分区限制」中切换为「不限制」。Omni 识别（主动粘贴 BV 号 / 视频链接）不受此设置影响。`,
+season: `## 视频合集与系列
 
 B 站视频经常属于某个合集（UGC season）或系列（series）。GRPlayer 支持浏览和收藏整个合集 / 系列，也支持多P 视频的分P 展开。
 
@@ -801,8 +869,7 @@ B 站视频经常属于某个合集（UGC season）或系列（series）。GRPla
 列表页右上角三点菜单 → 收藏整个合集 / 系列，分页拉取全部视频作为新收藏夹添加到主页。已收藏过的会提示「已在主页收藏夹中」。
 
 拉取细节：合集每页 500 条，最多 20000 条；单页失败重试 1 次；部分失败会告知已收藏数量和失败原因；限流中止会标注「可能不完整」。`,
-
-    player: `## 播放内核
+player: `## 播放内核
 
 基于 AndroidX Media3 ExoPlayer 的播放链路。
 
@@ -865,8 +932,7 @@ B 站视频经常属于某个合集（UGC season）或系列（series）。GRPla
 ### 歌曲详情
 
 可查看播放来源、缓存状态、文件大小、播放链接与封面链接，并支持复制。`,
-
-    equalizer: `## 均衡器
+equalizer: `## 均衡器
 
 15 段图形均衡器，覆盖 25Hz 到 16kHz。
 
@@ -888,8 +954,7 @@ B 站视频经常属于某个合集（UGC season）或系列（series）。GRPla
 ### 设备兼容
 
 基于 Android 的 DynamicsProcessing，需要 **Android 9.0 及以上**。`,
-
-    spectrum: `## 频谱
+spectrum: `## 频谱
 
 封面周围的实时频谱，从音频流中截取 PCM 样本做 1024 点 FFT。
 
@@ -914,8 +979,7 @@ B 站视频经常属于某个合集（UGC season）或系列（series）。GRPla
 由于 FFT 在低频段分辨率有限，相邻频段可能落在同一个 bin 上，直接取整会让多根柱子高度完全相同。为此对无法区分的相邻频段采用线性插值补全，既保留各频段的独立表现，又不会凭空放大能量。
 
 频谱带有触发阈值、峰值衰减与冷却，避免抖动。`,
-
-    visual: `## 背景与封面
+visual: `## 背景与封面
 
 GRPlayer 的取色全部由自研的「向天借色引擎」驱动，背景、封面、播放条、频谱、桌面歌词共用同一套色彩策略。
 
@@ -984,8 +1048,7 @@ GRPlayer 的取色全部由自研的「向天借色引擎」驱动，背景、�
 ### 系统栏适配
 
 渐变与流光模式下，状态栏与导航栏颜色、图标跟随背景自动调整。`,
-
-    lyrics: `## 歌词
+lyrics: `## 歌词
 
 LRC 与 YRC 双格式解析，翻译、桌面歌词、搜索与导出一应俱全。
 
@@ -1005,12 +1068,12 @@ LRC 与 YRC 双格式解析，翻译、桌面歌词、搜索与导出一应俱�
 
 歌词页三点菜单中提供「时间轴偏移」，可对当前歌曲单独设置偏移：
 
- 项目 | 说明 |
- --- | --- |
- 调整范围 | ±120000ms（±2 分钟） |
- 生效方式 | 菜单项实时显示当前值，如 \`时间轴偏移(+120ms)\` |
- 存储粒度 | 按歌曲独立存储，多P 视频的不同分P 互不影响 |
- 跳转行为 | 点击歌词行跳转时会计入当前偏移量 |
+| 项目 | 说明 |
+| --- | --- |
+| 调整范围 | ±120000ms（±2 分钟） |
+| 生效方式 | 菜单项实时显示当前值，如 \`时间轴偏移(+120ms)\` |
+| 存储粒度 | 按歌曲独立存储，多P 视频的不同分P 互不影响 |
+| 跳转行为 | 点击歌词行跳转时会计入当前偏移量 |
 
 无偏移时菜单项不显示后缀。
 
@@ -1054,8 +1117,7 @@ LRC 与 YRC 双格式解析，翻译、桌面歌词、搜索与导出一应俱�
 ### 歌词缓存
 
 按歌曲 ID 缓存到本地 JSON，含 lrc / tlyric / yrc 三个字段，重复播放不再发起网络请求。`,
-
-    library: `## 收藏夹
+library: `## 收藏夹
 
 普通文件夹、视频合集与 JSON 导入导出。
 
@@ -1093,8 +1155,7 @@ LRC 与 YRC 双格式解析，翻译、桌面歌词、搜索与导出一应俱�
 | 清除内容并复制失效歌名 | 先把失效歌名按「1.歌名 / 2.歌名」列表复制到剪贴板，再移除 |
 
 移除只影响当前收藏夹；若某首歌在所有收藏夹中都没有引用，则会从收藏库中彻底删除。`,
-
-    'cache-export': `## 缓存与导出
+'cache-export': `## 缓存与导出
 
 两种把音频存到本地的方式，用途不同。
 
@@ -1129,8 +1190,7 @@ LRC 与 YRC 双格式解析，翻译、桌面歌词、搜索与导出一应俱�
 ### 存储权限引导
 
 适配 Android 11+ 所有文件访问权限与旧版存储权限。`,
-
-    floating: `## 悬浮窗
+floating: `## 悬浮窗
 
 播放条、桌面歌词、悬浮重试三种悬浮内容，均需悬浮窗权限。
 
@@ -1151,8 +1211,7 @@ LRC 与 YRC 双格式解析，翻译、桌面歌词、搜索与导出一应俱�
 ### 权限与状态
 
 开启前会检查悬浮窗权限，未授权时引导前往系统设置。App 启动与恢复时会校验权限状态，用户在系统设置中撤销权限后，对应开关会自动重置为关闭。`,
-
-    ui: `## 界面
+ui: `## 界面
 
 Material 3 设计，深浅色跟随系统。
 
@@ -1192,8 +1251,7 @@ Material 3 设计，深浅色跟随系统。
 | 播放条样式 | 默认 / 全播放条 |
 | 封面大图形状 | MD3 形状 / 圆形 |
 | 封面大图自动旋转 | 仅在圆形封面时可用 |`,
-
-    background: `## 省电与后台
+background: `## 省电与后台
 
 后台播放的几项保障措施。
 
@@ -1210,8 +1268,7 @@ Material 3 设计，深浅色跟随系统。
 ### 播放控件锁定
 
 进入均衡器页面时暂停播放并锁定播放控件，退出时解锁，避免在调节过程中误触切歌。`,
-
-    update: `## 检查更新
+update: `## 检查更新
 
 从 GitHub Release 读取最新版本号。
 
@@ -1220,8 +1277,7 @@ Material 3 设计，深浅色跟随系统。
 进入主页后延迟检查，10 分钟内只查一次，避免触发 GitHub API 限流。有更新时弹出更新日志，可跳转下载或忽略此版本；忽略后不再提示该版本，直到出现更高版本。
 
 版本更新记录见 [Releases](https://github.com/Gascy37/grplayer-app/releases)。`,
-
-    requirements: `## 系统要求
+requirements: `## 系统要求
 
 ---
 
@@ -1243,8 +1299,7 @@ Material 3 设计，深浅色跟随系统。
 | 通知 | 播放服务的常驻通知 |
 | 悬浮窗 | 悬浮播放条、桌面歌词、悬浮重试（可选） |
 | 忽略省电优化 | 后台播放（可选） |`,
-
-    tech: `## 技术栈
+tech: `## 技术栈
 
 ---
 
@@ -1272,8 +1327,7 @@ Material 3 设计，深浅色跟随系统。
 | \`data/\` | 收藏库、缓存、导出、歌词缓存、搜索历史、均衡器、设置、分P 元数据缓存 |
 | \`util/\` | 歌词解析、封面渐变、流光取色、B站歌词匹配、JSON 歌单、导出弹窗、分享接收、分P 展开、随机风景图加载 |
 | 向天借色引擎 | \`CoverGradientHelper\` / \`FluidColorHelper\`：封面取色、去浑浊、莫兰迪双色生成 |`,
-
-    build: `## 构建与运行
+build: `## 构建与运行
 
 ---
 
@@ -1310,8 +1364,7 @@ Material 3 设计，深浅色跟随系统。
 | 播放速度 | 0.40x ~ 1.60x，磁带式变速变调，AudioTrack 原生 resample |
 | 导出限额 | 每日最多 20 个文件，成功导出后 60 秒冷却 |
 | 频谱条件 | 仅圆形封面生效，样式与颜色在「设置 → 频谱设置」中调整 |`,
-
-    privacy: `## 隐私
+privacy: `## 隐私
 
 ---
 
@@ -1337,8 +1390,7 @@ Material 3 设计，深浅色跟随系统。
 ### 检查更新
 
 自动检查更新仅请求 GitHub Releases 接口，不会上传本地数据。`,
-
-    credits: `## 致谢
+credits: `## 致谢
 
 ---
 
@@ -1355,8 +1407,29 @@ Material 3 设计，深浅色跟随系统。
 同时也感谢 [BBPlayer](https://github.com/bbplayer-app/BBPlayer) 同类音乐播放器项目带来的设计灵感。
 
 最后感谢一路陪伴 GRPlayer 走过来的用户。虽然网易云功能没能保住，但 B 站播放器这条路会一直走下去。`,
+star: `## Star History
 
-    license: `## 许可
+---
+
+<a href="https://www.star-history.com/?repos=Gascy37%2Fgrplayer-app&type=date&legend=bottom-right">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Gascy37/grplayer-app&type=date&theme=dark&legend=bottom-right">
+<source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Gascy37/grplayer-app&type=date&legend=bottom-right">
+<img class="star-chart" alt="Star History Chart" src="https://api.star-history.com/chart?repos=Gascy37/grplayer-app&type=date&legend=bottom-right">
+</picture>
+</a>
+
+如果觉得 GRPlayer 好用，欢迎去 [GitHub 仓库](https://github.com/Gascy37/grplayer-app) 点一个 Star。`,
+donation: `## 捐赠
+
+---
+
+谢谢捐赠，我可以喝可乐啦 😋
+
+<img class="donation-img" id="donationImg" alt="捐赠二维码">
+
+GRPlayer 完全免费且不含广告，捐赠全凭自愿，不会带来任何功能上的差别。`,
+license: `## 许可
 
 MIT License。
 
@@ -1370,215 +1443,222 @@ MIT License。
 | 修改与分发 | 允许 |
 | 版权要求 | 保留原版权声明与许可文本 |
 
-项目完全免费，源码公开。你可以自由使用、修改、分发本项目，包括商业用途，只需保留原版权声明与许可文本。
+项目完全免费，源码公开。你可以自由使用、修改、分发本项目，包括商业用途，只需保留原版权声明与许可文本。详见 [LICENSE](https://github.com/Gascy37/grplayer-app/blob/main/LICENSE)。
 
-本项目仅供个人学习与研究使用，使用时请遵守相关法律法规及各平台的服务条款。详见 [LICENSE](https://github.com/Gascy37/grplayer-app/blob/main/LICENSE)。`
-  };
+本项目仅供个人学习与研究使用，使用时请遵守相关法律法规及各平台的服务条款。`
+};
 
-  function boot() {
-    if (typeof marked === 'undefined') {
-      console.error('marked.js 未加载，页面内容无法渲染');
-      return;
-    }
+var booted = false;
 
-    /* ---------- 渲染所有 markdown ---------- */
-    Object.keys(pageContent).forEach(function (id) {
-      var section = document.getElementById('page-' + id);
-      if (!section) return;
-      var target = section.querySelector('.md-content');
-      if (!target) return;
+function wrapTables(root) {
+var tables = root.querySelectorAll('table');
+Array.prototype.forEach.call(tables, function (table) {
+if (!table.parentNode) return;
+if (table.parentNode.classList && table.parentNode.classList.contains('table-wrap')) return;
+var wrap = document.createElement('div');
+wrap.className = 'table-wrap';
+table.parentNode.insertBefore(wrap, table);
+wrap.appendChild(table);
+});
+}
 
-      target.innerHTML = marked.parse(pageContent[id]);
+function boot() {
+if (booted) return;
+booted = true;
 
-      if (id === 'home') {
-        var h1 = target.querySelector('h1');
-        if (h1) {
-          h1.classList.add('hero-title');
-          loadHeroIcon(h1);
-        }
+var markedReady = typeof marked !== 'undefined' && typeof marked.parse === 'function';
+if (!markedReady) {
+console.error('marked.js 未加载，页面内容无法渲染');
+}
 
-        var ps = target.querySelectorAll('p');
-        Array.prototype.forEach.call(ps, function (p) {
-          var links = p.querySelectorAll('a');
-          if (links.length > 0) {
-            p.classList.add('hero-actions');
+/* ---------- 渲染所有 markdown ---------- */
+Object.keys(pageContent).forEach(function (id) {
+var section = document.getElementById('page-' + id);
+if (!section) return;
+var target = section.querySelector('.md-content');
+if (!target) return;
+if (!markedReady) {
+target.innerHTML = '<p class="lead">页面内容加载失败：无法加载 Markdown 渲染器，请检查网络后刷新页面。</p>';
+return;
+}
+try {
+target.innerHTML = marked.parse(pageContent[id]);
+wrapTables(target);
+} catch (e) {
+console.error('页面 ' + id + ' 渲染失败', e);
+target.innerHTML = '<p class="lead">页面内容渲染失败，请刷新页面重试。</p>';
+return;
+}
 
-            if (links[0]) {
-              links[0].classList.add('btn', 'btn-filled');
-              links[0].insertAdjacentHTML('afterbegin', DOWNLOAD_SVG);
-            }
+if (id === 'home') {
+var h1 = target.querySelector('h1');
+if (h1) {
+h1.classList.add('hero-title');
+loadHeroIcon(h1);
+}
+var ps = target.querySelectorAll('p');
+Array.prototype.forEach.call(ps, function (p) {
+var links = p.querySelectorAll('a');
+if (links.length > 0) {
+p.classList.add('hero-actions');
+if (links[0]) {
+links[0].classList.add('btn', 'btn-filled');
+links[0].insertAdjacentHTML('afterbegin', DOWNLOAD_SVG);
+}
+if (links[1]) {
+links[1].classList.add('btn', 'btn-outlined');
+links[1].insertAdjacentHTML('afterbegin', GITHUB_SVG);
+}
+} else {
+p.classList.add('hero-tagline');
+}
+});
+} else {
+var firstP = target.querySelector('p');
+if (firstP) firstP.classList.add('lead');
+}
 
-            if (links[1]) {
-              links[1].classList.add('btn', 'btn-outlined');
-              links[1].insertAdjacentHTML('afterbegin', GITHUB_SVG);
-            }
-          } else {
-            p.classList.add('hero-tagline');
-          }
-        });
-      } else {
-        var firstP = target.querySelector('p');
-        if (firstP) firstP.classList.add('lead');
-      }
-    });
+if (id === 'donation') {
+var donationImg = target.querySelector('#donationImg');
+if (donationImg) applyCachedImage(donationImg, DONATION_IMG_URL, DONATION_IMG_CACHE_KEY, DONATION_IMG_FALLBACK_URL);
+}
+});
+}
 
-    /* ---------- 导航 ---------- */
-    var app       = document.getElementById('app');
-    var pages     = document.querySelectorAll('.page');
-    var navItems  = document.querySelectorAll('.sidebar .nav-item');
-    var gotoLinks = document.querySelectorAll('[data-page]');
-    var content   = document.getElementById('content');
-    var scrim     = document.getElementById('scrim');
-    var menuBtn   = document.getElementById('menuBtn');
-    var pageTitle = document.getElementById('pageTitle');
+/* ---------- 导航（不依赖 marked，立即可用） ---------- */
+function initNav() {
+var app = document.getElementById('app');
+var pages = document.querySelectorAll('.page');
+var navItems = document.querySelectorAll('.sidebar .nav-item');
+var gotoLinks = document.querySelectorAll('[data-page]');
+var content = document.getElementById('content');
+var scrim = document.getElementById('scrim');
+var menuBtn = document.getElementById('menuBtn');
+var pageTitle = document.getElementById('pageTitle');
+var mq = window.matchMedia('(max-width: 820px)');
 
-    var mq = window.matchMedia('(max-width: 820px)');
+var pageMap = {};
+pages.forEach(function (p) {
+pageMap[p.id.replace('page-', '')] = p;
+});
 
-    var pageMap = {};
-    pages.forEach(function (p) {
-      pageMap[p.id.replace('page-', '')] = p;
-    });
+function openSidebar() { app.classList.add('sidebar-open'); }
+function closeSidebar() { app.classList.remove('sidebar-open'); }
 
-    function openSidebar() { app.classList.add('sidebar-open'); }
-    function closeSidebar() { app.classList.remove('sidebar-open'); }
+function showPage(id, updateHash) {
+var target = pageMap[id];
+if (!target) return;
 
-    function showPage(id, updateHash) {
-      var target = pageMap[id];
-      if (!target) return;
+pages.forEach(function (p) { p.classList.toggle('active', p === target); });
+navItems.forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-page') === id); });
 
-      pages.forEach(function (p) {
-        p.classList.toggle('active', p === target);
-      });
+var title = target.getAttribute('data-title') || 'GRPlayer';
+pageTitle.textContent = title;
+document.title = title === 'GRPlayer' ? 'GRPlayer' : title + ' — GRPlayer';
 
-      navItems.forEach(function (a) {
-        a.classList.toggle('active', a.getAttribute('data-page') === id);
-      });
+content.scrollTop = 0;
 
-      var title = target.getAttribute('data-title') || 'GRPlayer';
-      pageTitle.textContent = title;
-      document.title = title === 'GRPlayer'
-        ? 'GRPlayer'
-        : title + ' — GRPlayer';
+if (updateHash) {
+var newHash = '#' + id;
+if (location.hash !== newHash) {
+try {
+history.replaceState(null, '', newHash);
+} catch (e) {
+location.hash = newHash;
+}
+}
+}
 
-      content.scrollTop = 0;
+if (mq.matches) closeSidebar();
+}
 
-      if (updateHash) {
-        var newHash = '#' + id;
-        if (location.hash !== newHash) {
-          history.replaceState(null, '', newHash);
-        }
-      }
+function handleNavClick(e) {
+var link = e.currentTarget;
+var id = link.getAttribute('data-page');
+if (!id) return;
+e.preventDefault();
+showPage(id, true);
+}
 
-      if (mq.matches) closeSidebar();
-    }
+navItems.forEach(function (a) { a.addEventListener('click', handleNavClick); });
+gotoLinks.forEach(function (a) {
+if (a.classList.contains('nav-item')) return;
+a.addEventListener('click', handleNavClick);
+});
 
-    function handleNavClick(e) {
-      var link = e.currentTarget;
-      var id = link.getAttribute('data-page');
-      if (!id) return;
-      e.preventDefault();
-      showPage(id, true);
-    }
+menuBtn.addEventListener('click', function () {
+if (app.classList.contains('sidebar-open')) closeSidebar();
+else openSidebar();
+});
+scrim.addEventListener('click', closeSidebar);
 
-    navItems.forEach(function (a) { a.addEventListener('click', handleNavClick); });
-    gotoLinks.forEach(function (a) {
-      if (a.classList.contains('nav-item')) return;
-      a.addEventListener('click', handleNavClick);
-    });
+document.addEventListener('keydown', function (e) {
+if (e.key === 'Escape') closeSidebar();
+});
 
-    menuBtn.addEventListener('click', function () {
-      if (app.classList.contains('sidebar-open')) closeSidebar();
-      else openSidebar();
-    });
+/* ---------- 左边缘右滑手势：打开侧边栏 ---------- */
+var EDGE_WIDTH = 24;
+var SWIPE_THRESHOLD = 56;
+var edgeTouch = null;
 
-    scrim.addEventListener('click', closeSidebar);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeSidebar();
-    });
+document.addEventListener('touchstart', function (e) {
+if (e.touches.length !== 1) { edgeTouch = null; return; }
+if (app.classList.contains('sidebar-open')) { edgeTouch = null; return; }
+var t = e.touches[0];
+if (t.clientX <= EDGE_WIDTH) {
+edgeTouch = { startX: t.clientX, startY: t.clientY, locked: false };
+} else {
+edgeTouch = null;
+}
+}, { passive: true });
 
-    /* ---------- 左边缘右滑手势：打开侧边栏 ---------- */
-    var EDGE_WIDTH = 24;
-    var SWIPE_THRESHOLD = 56;
+document.addEventListener('touchmove', function (e) {
+if (!edgeTouch) return;
+if (e.touches.length !== 1) { edgeTouch = null; return; }
+var t = e.touches[0];
+var dx = t.clientX - edgeTouch.startX;
+var dy = t.clientY - edgeTouch.startY;
 
-    var edgeTouch = null;
+if (!edgeTouch.locked) {
+if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { edgeTouch = null; return; }
+if (dx > 8 && Math.abs(dx) > Math.abs(dy)) { edgeTouch.locked = true; }
+}
 
-    document.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) { edgeTouch = null; return; }
-      if (app.classList.contains('sidebar-open')) { edgeTouch = null; return; }
+if (edgeTouch.locked) {
+if (e.cancelable) e.preventDefault();
+if (dx > SWIPE_THRESHOLD) { openSidebar(); edgeTouch = null; }
+}
+}, { passive: false });
 
-      var t = e.touches[0];
-      if (t.clientX <= EDGE_WIDTH) {
-        edgeTouch = {
-          startX: t.clientX,
-          startY: t.clientY,
-          locked: false
-        };
-      } else {
-        edgeTouch = null;
-      }
-    }, { passive: true });
+document.addEventListener('touchend', function () { edgeTouch = null; }, { passive: true });
+document.addEventListener('touchcancel', function () { edgeTouch = null; }, { passive: true });
 
-    document.addEventListener('touchmove', function (e) {
-      if (!edgeTouch) return;
-      if (e.touches.length !== 1) { edgeTouch = null; return; }
+/* ---------- 初始状态 ---------- */
+if (!mq.matches) openSidebar();
+else closeSidebar();
 
-      var t = e.touches[0];
-      var dx = t.clientX - edgeTouch.startX;
-      var dy = t.clientY - edgeTouch.startY;
+function onMediaChange(e) {
+if (e.matches) closeSidebar();
+else openSidebar();
+}
+if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
+else if (mq.addListener) mq.addListener(onMediaChange);
 
-      if (!edgeTouch.locked) {
-        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
-          edgeTouch = null;
-          return;
-        }
-        if (dx > 8 && Math.abs(dx) > Math.abs(dy)) {
-          edgeTouch.locked = true;
-        }
-      }
+var initial = location.hash ? location.hash.slice(1) : 'home';
+if (!pageMap[initial]) initial = 'home';
+showPage(initial, false);
 
-      if (edgeTouch.locked) {
-        if (e.cancelable) e.preventDefault();
-        if (dx > SWIPE_THRESHOLD) {
-          openSidebar();
-          edgeTouch = null;
-        }
-      }
-    }, { passive: false });
+window.addEventListener('hashchange', function () {
+var id = location.hash ? location.hash.slice(1) : 'home';
+if (!pageMap[id]) id = 'home';
+showPage(id, false);
+});
+}
 
-    document.addEventListener('touchend', function () {
-      edgeTouch = null;
-    }, { passive: true });
-
-    document.addEventListener('touchcancel', function () {
-      edgeTouch = null;
-    }, { passive: true });
-
-    /* ---------- 初始状态 ---------- */
-    if (!mq.matches) openSidebar();
-    else closeSidebar();
-
-    function onMediaChange(e) {
-      if (e.matches) closeSidebar();
-      else openSidebar();
-    }
-    if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
-    else if (mq.addListener) mq.addListener(onMediaChange);
-
-    var initial = location.hash ? location.hash.slice(1) : 'home';
-    if (!pageMap[initial]) initial = 'home';
-    showPage(initial, false);
-
-    window.addEventListener('hashchange', function () {
-      var id = location.hash ? location.hash.slice(1) : 'home';
-      if (!pageMap[id]) id = 'home';
-      showPage(id, false);
-    });
-  }
-
-  loadMarked(boot);
-
+initNav();
+loadMarked(boot);
 })();
 </script>
-
 </body>
 </html>
+<!-- 注：部分内容可能由AI生成 -->
