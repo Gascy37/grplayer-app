@@ -25,9 +25,9 @@
 
 ## 截图
 
-| 首页 | 播放器 | 歌词页 | 设置页 |
-| :--: | :--: | :--: | :--: |
-| ![首页](./images/home.png) | ![播放器](./images/player.png) | ![歌词页](./images/lyrics.png) | ![设置页](./images/settings.png) |
+| 首页 | 收藏夹详情页 | 播放器 | 歌词页 | 设置页 |
+| :--: | :--: | :--: | :--: | :--: |
+| ![首页](./images/home.png) | ![收藏夹详情页](./images/folder_detail.png) | ![播放器](./images/player.png) | ![歌词页](./images/lyrics.png) | ![设置页](./images/settings.png) |
 
 ## 功能特性
 
