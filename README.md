@@ -18,7 +18,7 @@
 </div>
 
 > [!NOTE]
-> 源代码与安装包在 [Releases](https://github.com/Gascy37/grplayer-app/releases) 的 **GRPlayer_x.x.x.apk** 和 **GRPlayer_x.x.x_sourcecode.zip** 不在仓库目录中。
+> 源代码与安装包在 [Releases](https://github.com/Gascy37/grplayer-app/releases) 的 **GRPlayer_x.x.x.apk** 和 **GRPlayer_x.x.x_sourcecode.zip**，不在仓库目录中。
 
 > [!IMPORTANT]
 > 自 **V4.0.0** 起，GRPlayer 调整为**纯粹的 B 站音频播放器**。旧版本收藏的网易云歌曲将无法播放，可在收藏夹详情页右上角菜单使用「清除失效内容」进行整理。
